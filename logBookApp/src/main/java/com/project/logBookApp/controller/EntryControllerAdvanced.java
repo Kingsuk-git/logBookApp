@@ -4,12 +4,15 @@ import com.project.logBookApp.entity.LogEntry;
 import com.project.logBookApp.service.EntryService;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/logs")
@@ -25,15 +28,24 @@ public class EntryControllerAdvanced {
     }
 
     @PostMapping
-    public LogEntry createEntry(@RequestBody LogEntry Entry){
-        Entry.setDate(LocalDateTime.now());
-        entryService.saveEntry(Entry);
-        return Entry;
+    public ResponseEntity<LogEntry> createEntry(@RequestBody LogEntry Entry){
+        try {
+            Entry.setDate(LocalDateTime.now());
+            entryService.saveEntry(Entry);
+            return new ResponseEntity<>(Entry, HttpStatus.CREATED);
+        }
+        catch (Exception e){
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
     }
 
     @GetMapping("id/{myId}")
-    public LogEntry getLogEntryById(@PathVariable ObjectId myId){
-        return entryService.findById(myId).orElse(null);
+    public ResponseEntity<LogEntry> getLogEntryById(@PathVariable ObjectId myId){
+         Optional<LogEntry> logEntry = entryService.findById(myId);
+         if(logEntry.isPresent()){
+             return new ResponseEntity<>(logEntry.get(), HttpStatus.OK);
+         }
+         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 
     }
 
