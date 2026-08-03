@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 
 @RestController
-@RequestMapping("/logs")
+@RequestMapping("/basiclogs")
 public class EntryController {
     private HashMap<Long, LogEntry> Entries = new HashMap<>();
 
@@ -17,11 +17,11 @@ public class EntryController {
         return new ArrayList<>(Entries.values());
     }
 
-    @PostMapping
-    public boolean createEntry(@RequestBody LogEntry Entry){
-        Entries.put(Entry.getId(),Entry);
-        return  true;
-    }
+//    @PostMapping
+//    public boolean createEntry(@RequestBody LogEntry Entry){
+//        Entries.put(Entry.getId(),Entry);
+//        return  true;
+//    }
 
     @GetMapping("id/{myId}")
     public LogEntry getLogEntryById(@PathVariable Long myId){
