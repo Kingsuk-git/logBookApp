@@ -22,8 +22,12 @@ public class EntryControllerAdvanced {
     private EntryService entryService;
 
     @GetMapping
-    public List<LogEntry> getAll(){
-        return entryService.getAllEntries();
+    public ResponseEntity<?> getAll(){
+        List<LogEntry> all = entryService.getAllEntries();
+        if(all !=null && !all.isEmpty()){
+            return new ResponseEntity<>(all,HttpStatus.OK);
+        }
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 
     }
 
@@ -50,20 +54,21 @@ public class EntryControllerAdvanced {
     }
 
     @DeleteMapping("/id/{myId}")
-    public boolean deleteLogEntryById(@PathVariable ObjectId myId){
+    public ResponseEntity<?> deleteLogEntryById(@PathVariable ObjectId myId){
         entryService.deleteByid(myId);
-        return true;
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @PutMapping("/id/{myId}")
-    public LogEntry updateLogEntryById(@PathVariable ObjectId myId,@RequestBody LogEntry newEntry){
+    public ResponseEntity<?> updateLogEntryById(@PathVariable ObjectId myId,@RequestBody LogEntry newEntry){
         LogEntry old = entryService.findById(myId).orElse(null);
 
         if(old!=null){
             old.setTitle(newEntry.getTitle() != null && !newEntry.getTitle().isEmpty() ? newEntry.getTitle() : old.getTitle());
             old.setContent(newEntry.getContent()!=null && !newEntry.getContent().isEmpty() ? newEntry.getContent() : old.getContent());
+            entryService.saveEntry(old);
+            return new ResponseEntity<>(old,HttpStatus.OK);
         }
-        entryService.saveEntry(old);
-        return old;
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 }
