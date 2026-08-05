@@ -17,6 +17,7 @@ public class EntryService {
 
     public void saveEntry(LogEntry logEntry){
         entryRepository.save(logEntry);
+
     }
 
     public List<LogEntry> getAllEntries(){
@@ -27,7 +28,7 @@ public class EntryService {
         return entryRepository.findById(id);
     }
 
-    public void deleteByid(ObjectId id){
+    public void deleteById(ObjectId id){
         entryRepository.deleteById(id);
     }
 

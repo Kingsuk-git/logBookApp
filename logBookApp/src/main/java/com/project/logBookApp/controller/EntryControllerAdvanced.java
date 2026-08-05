@@ -9,8 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -55,7 +53,7 @@ public class EntryControllerAdvanced {
 
     @DeleteMapping("/id/{myId}")
     public ResponseEntity<?> deleteLogEntryById(@PathVariable ObjectId myId){
-        entryService.deleteByid(myId);
+        entryService.deleteById(myId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
