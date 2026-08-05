@@ -1,6 +1,7 @@
 package com.project.logBookApp.entity;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
@@ -12,6 +13,7 @@ import java.util.List;
 
 @Document
 @Data
+@NoArgsConstructor
 public class User {
 
     @Id

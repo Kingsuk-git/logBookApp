@@ -1,7 +1,9 @@
 package com.project.logBookApp.controller;
 
 import com.project.logBookApp.entity.LogEntry;
+import com.project.logBookApp.entity.User;
 import com.project.logBookApp.service.EntryService;
+import com.project.logBookApp.service.UserService;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -19,9 +21,13 @@ public class EntryControllerAdvanced {
     @Autowired
     private EntryService entryService;
 
-    @GetMapping
-    public ResponseEntity<?> getAll(){
-        List<LogEntry> all = entryService.getAllEntries();
+    @Autowired
+    private UserService userService;
+
+    @GetMapping("{userName}")
+    public ResponseEntity<?> getAllLogEntriesOfUser(@PathVariable String userName){
+        User user = userService.findByUsername(userName);
+        List<LogEntry> all = user.getLogEntries();
         if(all !=null && !all.isEmpty()){
             return new ResponseEntity<>(all,HttpStatus.OK);
         }
@@ -29,11 +35,12 @@ public class EntryControllerAdvanced {
 
     }
 
-    @PostMapping
-    public ResponseEntity<LogEntry> createEntry(@RequestBody LogEntry Entry){
+    @PostMapping("{userName}")
+    public ResponseEntity<LogEntry> createEntry(@RequestBody LogEntry Entry,@PathVariable String userName){
         try {
             Entry.setDate(LocalDateTime.now());
-            entryService.saveEntry(Entry);
+            //User user = userService.findByUsername(userName);
+            entryService.saveEntry(Entry, userName);
             return new ResponseEntity<>(Entry, HttpStatus.CREATED);
         }
         catch (Exception e){
@@ -51,9 +58,9 @@ public class EntryControllerAdvanced {
 
     }
 
-    @DeleteMapping("/id/{myId}")
-    public ResponseEntity<?> deleteLogEntryById(@PathVariable ObjectId myId){
-        entryService.deleteById(myId);
+    @DeleteMapping("/id/{userName}/{myId}")
+    public ResponseEntity<?> deleteLogEntryById(@PathVariable ObjectId myId,@PathVariable String userName){
+        entryService.deleteById(myId,userName);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
