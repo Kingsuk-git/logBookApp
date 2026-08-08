@@ -27,4 +27,5 @@ public class User {
     private String password;
 
     private List<LogEntry> logEntries = new ArrayList<>();
+    private List<String> roles;
 }

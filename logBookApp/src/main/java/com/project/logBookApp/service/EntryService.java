@@ -6,6 +6,7 @@ import com.project.logBookApp.repository.EntryRepository;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,7 @@ public class EntryService {
     @Autowired
     private UserService userService;
 
+    @Transactional
     public void saveEntry(LogEntry logEntry, String userName){
         User user = userService.findByUsername(userName);
         LogEntry saved = entryRepository.save(logEntry);
