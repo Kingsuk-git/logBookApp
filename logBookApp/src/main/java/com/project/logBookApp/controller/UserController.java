@@ -21,13 +21,9 @@ public class UserController {
         return userService.getAllUser();
     }
 
-    @PostMapping
-    public void createUser(@RequestBody User user){
-        userService.save(user);
-    }
 
-    @PutMapping("/{userName")
-    public ResponseEntity<?> updateUser(@RequestBody User user, @PathVariable String userName){
+    @PutMapping
+    public ResponseEntity<?> updateUser(@RequestBody User user){
         User userToUpdate = userService.findByUsername(userName);
 
         if(userToUpdate!=null){
