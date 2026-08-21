@@ -25,7 +25,7 @@ public class UserController {
     @PutMapping
     public ResponseEntity<?> updateUser(@RequestBody User user){
         //After a user gets authenticated it stores information about the currently authenticated user
-        @Nullable Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String userName = authentication.getName();
         User userToUpdate = userService.findByUsername(userName);
 

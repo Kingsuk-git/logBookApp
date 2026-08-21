@@ -41,12 +41,18 @@ public class EntryService {
         return entryRepository.findById(id);
     }
 
-    public void deleteById(ObjectId id, String userName){
-        User user = userService.findByUsername(userName);
-        user.getLogEntries().removeIf(x -> x.getId().equals(id));
-        userService.save(user);
-        entryRepository.deleteById(id);
+    @Transactional
+    public void deleteById(ObjectId id, String userName) {
+        try {
+            User user = userService.findByUsername(userName);
+            boolean removed = user.getLogEntries().removeIf(x -> x.getId().equals(id));
+            if (removed) {
+                userService.save(user);
+                entryRepository.deleteById(id);
+            }
+        } catch (Exception e) {
+            System.out.println(e);
+            throw new RuntimeException("Something went Wrong", e);
+        }
     }
-
-
 }

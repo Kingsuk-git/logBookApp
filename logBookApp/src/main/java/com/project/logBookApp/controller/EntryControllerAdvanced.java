@@ -8,11 +8,14 @@ import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/logs")
@@ -24,8 +27,10 @@ public class EntryControllerAdvanced {
     @Autowired
     private UserService userService;
 
-    @GetMapping("{userName}")
-    public ResponseEntity<?> getAllLogEntriesOfUser(@PathVariable String userName){
+    @GetMapping
+    public ResponseEntity<?> getAllLogEntriesOfUser(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String userName = authentication.getName();
         User user = userService.findByUsername(userName);
         List<LogEntry> all = user.getLogEntries();
         if(all !=null && !all.isEmpty()){
@@ -35,9 +40,11 @@ public class EntryControllerAdvanced {
 
     }
 
-    @PostMapping("{userName}")
-    public ResponseEntity<LogEntry> createEntry(@RequestBody LogEntry Entry,@PathVariable String userName){
+    @PostMapping
+    public ResponseEntity<LogEntry> createEntry(@RequestBody LogEntry Entry){
         try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String userName = authentication.getName();
             Entry.setDate(LocalDateTime.now());
             //User user = userService.findByUsername(userName);
             entryService.saveEntry(Entry, userName);
@@ -50,10 +57,18 @@ public class EntryControllerAdvanced {
 
     @GetMapping("id/{myId}")
     public ResponseEntity<LogEntry> getLogEntryById(@PathVariable ObjectId myId){
-         Optional<LogEntry> logEntry = entryService.findById(myId);
-         if(logEntry.isPresent()){
-             return new ResponseEntity<>(logEntry.get(), HttpStatus.OK);
-         }
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String userName = authentication.getName();
+        User user = userService.findByUsername(userName);
+
+        List<LogEntry> collect = user.getLogEntries().stream().filter(x->x.getId().equals(myId)).toList();
+
+        if(!collect.isEmpty()) {
+            Optional<LogEntry> logEntry = entryService.findById(myId);
+            if (logEntry.isPresent()) {
+                return new ResponseEntity<>(logEntry.get(), HttpStatus.OK);
+            }
+        }
          return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 
     }
