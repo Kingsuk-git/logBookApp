@@ -19,12 +19,6 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    @GetMapping
-    public List<User> getAllUsers(){
-        return userService.getAllUser();
-    }
-
-
     @PutMapping
     public ResponseEntity<?> updateUser(@RequestBody User user){
         @Nullable Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
