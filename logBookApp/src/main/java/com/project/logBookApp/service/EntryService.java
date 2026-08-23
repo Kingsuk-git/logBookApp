@@ -42,10 +42,11 @@ public class EntryService {
     }
 
     @Transactional
-    public void deleteById(ObjectId id, String userName) {
+    public boolean deleteById(ObjectId id, String userName) {
+        boolean removed = false;
         try {
             User user = userService.findByUsername(userName);
-            boolean removed = user.getLogEntries().removeIf(x -> x.getId().equals(id));
+            removed = user.getLogEntries().removeIf(x -> x.getId().equals(id));
             if (removed) {
                 userService.save(user);
                 entryRepository.deleteById(id);
@@ -54,5 +55,6 @@ public class EntryService {
             System.out.println(e);
             throw new RuntimeException("Something went Wrong", e);
         }
+        return removed;
     }
 }

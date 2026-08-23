@@ -73,22 +73,39 @@ public class EntryControllerAdvanced {
 
     }
 
-    @DeleteMapping("/id/{userName}/{myId}")
-    public ResponseEntity<?> deleteLogEntryById(@PathVariable ObjectId myId,@PathVariable String userName){
-        entryService.deleteById(myId,userName);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-    }
+    @DeleteMapping("/id/{myId}")
+    public ResponseEntity<?> deleteLogEntryById(@PathVariable ObjectId myId){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String userName = authentication.getName();
+        boolean removed = entryService.deleteById(myId,userName);
+        if(removed) {
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        }
+        else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        }
 
     @PutMapping("/id/{myId}")
     public ResponseEntity<?> updateLogEntryById(@PathVariable ObjectId myId,@RequestBody LogEntry newEntry){
-        LogEntry old = entryService.findById(myId).orElse(null);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String userName = authentication.getName();
+        User user = userService.findByUsername(userName);
 
-        if(old!=null){
-            old.setTitle(newEntry.getTitle() != null && !newEntry.getTitle().isEmpty() ? newEntry.getTitle() : old.getTitle());
-            old.setContent(newEntry.getContent()!=null && !newEntry.getContent().isEmpty() ? newEntry.getContent() : old.getContent());
-            entryService.saveEntry(old);
-            return new ResponseEntity<>(old,HttpStatus.OK);
+        LogEntry old = entryService.findById(myId).orElse(null);
+        List<LogEntry> collect = user.getLogEntries().stream().filter(x->x.getId().equals(myId)).toList();
+
+        if(!collect.isEmpty()) {
+            Optional<LogEntry> logEntry = entryService.findById(myId);
+            if (logEntry.isPresent()) {
+                old = logEntry.get();
+                old.setTitle(newEntry.getTitle() != null && !newEntry.getTitle().isEmpty() ? newEntry.getTitle() : old.getTitle());
+                old.setContent(newEntry.getContent()!=null && !newEntry.getContent().isEmpty() ? newEntry.getContent() : old.getContent());
+                entryService.saveEntry(old);
+                return new ResponseEntity<>(old,HttpStatus.OK);
+            }
         }
+
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 }
